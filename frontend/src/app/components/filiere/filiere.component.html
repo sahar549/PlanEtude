@@ -1,0 +1,90 @@
+<div class="form-container">
+  <div class="form-header">
+    <h2>{{ isEditMode ? 'Modifier une filière' : 'Ajouter une filière' }}</h2>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    Chargement...
+  </div>
+
+  <!-- Formulaire -->
+  <form [formGroup]="filiereForm" (ngSubmit)="onSubmit()" *ngIf="!loading">
+    <!-- Nom du filière -->
+    <div class="form-group">
+      <label for="nom">Nom du filière:</label>
+      <input 
+        type="text" 
+        id="nom" 
+        formControlName="nom"
+        class="form-control"
+        [class.error]="nom?.invalid && nom?.touched"
+        placeholder="Entrez le nom de la filière"
+      >
+      <div *ngIf="nom?.invalid && nom?.touched" class="error-text">
+        <span *ngIf="nom?.errors?.['required']">Le nom est requis</span>
+        <span *ngIf="nom?.errors?.['maxlength']">Le nom ne peut pas dépasser 255 caractères</span>
+      </div>
+    </div>
+
+    <!-- Code du filière -->
+    <div class="form-group">
+      <label for="code">Code du filière:</label>
+      <input 
+        type="text" 
+        id="code" 
+        formControlName="code"
+        class="form-control"
+        [class.error]="code?.invalid && code?.touched"
+        placeholder="Entrez le code de la filière"
+      >
+      <div *ngIf="code?.invalid && code?.touched" class="error-text">
+        <span *ngIf="code?.errors?.['required']">Le code est requis</span>
+        <span *ngIf="code?.errors?.['maxlength']">Le code ne peut pas dépasser 50 caractères</span>
+      </div>
+    </div>
+
+    <!-- Niveau d'étude -->
+    <div class="form-group">
+      <label for="niveau">Niveau d'étude:</label>
+      <select 
+        id="niveau" 
+        formControlName="niveau"
+        class="form-control"
+        [class.error]="niveau?.invalid && niveau?.touched"
+      >
+        <option *ngFor="let option of niveauxOptions" [value]="option">
+          {{ option }}
+        </option>
+      </select>
+      <div *ngIf="niveau?.invalid && niveau?.touched" class="error-text">
+        <span *ngIf="niveau?.errors?.['required']">Le niveau d'étude est requis</span>
+      </div>
+    </div>
+
+    <!-- Boutons -->
+    <div class="form-actions">
+      <button 
+        type="button" 
+        class="btn btn-cancel"
+        (click)="onCancel()"
+        [disabled]="loading"
+      >
+        Annuler
+      </button>
+      <button 
+        type="submit" 
+        class="btn btn-submit"
+        [disabled]="loading || filiereForm.invalid"
+      >
+        {{ isEditMode ? 'Modifier' : 'Envoyer' }}
+      </button>
+    </div>
+  </form>
+</div>
+<div> </div>

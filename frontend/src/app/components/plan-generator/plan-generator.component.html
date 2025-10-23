@@ -1,0 +1,275 @@
+<!-- src/app/components/plan-generator/plan-generator.component.html -->
+
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="text-primary">Génération de Plan d'Étude</h1>
+      <p class="text-muted">Configurez les options de génération pour votre plan d'étude</p>
+    </div>
+   <!--<button class="btn btn-secondary" routerLink="/dashboard">
+      <i class="fas fa-arrow-left"></i>
+      Retour au Dashboard
+    </button>--> 
+  </div>
+
+  <div class="row">
+    <!-- Configuration Panel -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">modele du Plan </h3>
+        </div>
+        <div class="card-body">
+          <!-- Sélection de filière -->
+          <div class="form-group">
+            <label class="form-label">Filière *</label>
+            <select class="form-control" 
+                    [(ngModel)]="selectedFiliere" 
+                    (change)="onFiliereChange()">
+              <option value="">Sélectionner une filière</option>
+              <option *ngFor="let filiere of filieres" [value]="filiere.id">
+                {{ filiere.code }} - {{ filiere.nom }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Type de génération -->
+          <div class="form-group">
+            <label class="form-label">Type de plan</label>
+            <div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="radio" 
+                       name="typeGeneration" 
+                       id="resume"
+                       value="resume"
+                       [(ngModel)]="generationOptions.typeGeneration"
+                       (change)="onTypeGenerationChange('resume')">
+                <label class="form-check-label" for="resume">
+                  Plan Résumé
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="radio" 
+                       name="typeGeneration" 
+                       id="detaille"
+                       value="detaille"
+                       [(ngModel)]="generationOptions.typeGeneration"
+                       (change)="onTypeGenerationChange('detaille')">
+                <label class="form-check-label" for="detaille">
+                  Plan Détaillé
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Options pour plan détaillé -->
+          <div *ngIf="generationOptions.typeGeneration === 'detaille'" class="form-group">
+            <label class="form-label">Éléments à inclure</label>
+            <div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="includeObjectifs"
+                       [(ngModel)]="generationOptions.includeObjectifs">
+                <label class="form-check-label" for="includeObjectifs">
+                  Objectifs pédagogiques
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="includePrerequis"
+                       [(ngModel)]="generationOptions.includePrerequis">
+                <label class="form-check-label" for="includePrerequis">
+                  Prérequis
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="includeDescriptifs"
+                       [(ngModel)]="generationOptions.includeDescriptifs">
+                <label class="form-check-label" for="includeDescriptifs">
+                  Descriptifs des cours
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Options communes -->
+          <div class="form-group">
+            <label class="form-label">Options générales</label>
+            <div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="includeHeuresDetails"
+                       [(ngModel)]="generationOptions.includeHeuresDetails">
+                <label class="form-check-label" for="includeHeuresDetails">
+                  Détail des heures (HC, HTD, HTP)
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="includeCredits"
+                       [(ngModel)]="generationOptions.includeCredits">
+                <label class="form-check-label" for="includeCredits">
+                  Crédits et coefficients
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bouton de génération -->
+          <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg w-100" 
+                    [disabled]="!selectedFiliere"
+                    (click)="generatePlan()">
+              <i class="fas fa-download"></i>
+              Générer PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Aperçu du Plan</h3>
+        </div>
+        <div class="card-body">
+          <!-- Informations de la filière -->
+          <div *ngIf="selectedFiliere" class="mb-4">
+            <h4 class="text-primary">{{ getSelectedFiliere()?.nom }}</h4>
+            <p class="text-muted">
+              Code: {{ getSelectedFiliere()?.code }} | 
+              cycle: {{ getSelectedFiliere()?.niveau }}
+            </p>
+          </div>
+
+          <!-- Message si aucune filière sélectionnée -->
+          <div *ngIf="!selectedFiliere" class="text-center text-muted">
+            <i class="fas fa-info-circle fa-3x mb-3"></i>
+            <h5>Sélectionnez une filière pour voir l'aperçu</h5>
+            <p>Choisissez une filière dans le panneau de configuration pour prévisualiser le plan d'étude.</p>
+          </div>
+
+          <!-- Aperçu des UEs et ECUEs -->
+          <div *ngIf="selectedFiliere">
+            <div *ngFor="let ue of getUEsByFiliere()" class="mb-4">
+              <h4 class="text-primary">
+                <i class="fas fa-folder"></i>
+                {{ ue.titre }}
+            </h4>
+              
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Matière</th>
+                      <th *ngIf="generationOptions.includeHeuresDetails">HC</th>
+                      <th *ngIf="generationOptions.includeHeuresDetails">HTD</th>
+                      <th *ngIf="generationOptions.includeHeuresDetails">HTP</th>
+                      <th *ngIf="generationOptions.includeCredits">Crédits</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let ecue of getECUEsByUE(ue.id)">
+                      <td><strong>{{ ecue.code }}</strong></td>
+                      <td>{{ ecue.titre }}</td>
+                      <td *ngIf="generationOptions.includeHeuresDetails">{{ ecue.hc }}h</td>
+                      <td *ngIf="generationOptions.includeHeuresDetails">{{ ecue.htd }}h</td>
+                      <td *ngIf="generationOptions.includeHeuresDetails">{{ ecue.htp }}h</td>
+                      <td *ngIf="generationOptions.includeCredits">{{ ecue.credit_ecu }}</td>
+                      <td>
+                        <span class="badge" 
+                              [ngClass]="ecue.statut === 'validé' ? 'badge-success' : 
+                                         ecue.statut === 'en_cours' ? 'badge-warning' : 'badge-secondary'">
+                          {{ ecue.statut }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Informations détaillées si option activée -->
+              <div *ngIf="generationOptions.typeGeneration === 'detaille'" class="mt-3">
+                <div *ngFor="let ecue of getECUEsByUE(ue.id)" class="mb-3 p-3 bg-light rounded">
+                  <h5 class="text-primary">{{ ecue.titre }} ({{ ecue.code }})</h5>
+                  
+                  <div *ngIf="generationOptions.includeObjectifs" class="mb-2">
+                    <strong>Objectifs:</strong>
+                    <p class="text-muted">Les objectifs pédagogiques seront affichés ici...</p>
+                  </div>
+                  
+                  <div *ngIf="generationOptions.includePrerequis" class="mb-2">
+                    <strong>Prérequis:</strong>
+                    <p class="text-muted">Les prérequis seront affichés ici...</p>
+                  </div>
+                  
+                  <div *ngIf="generationOptions.includeDescriptifs" class="mb-2">
+                    <strong>Descriptif:</strong>
+                    <p class="text-muted">Le descriptif détaillé du cours sera affiché ici...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -15px;
+}
+
+.col-md-4 {
+  flex: 0 0 33.333333%;
+  max-width: 33.333333%;
+  padding: 0 15px;
+}
+
+.col-md-8 {
+  flex: 0 0 66.666667%;
+  max-width: 66.666667%;
+  padding: 0 15px;
+}
+
+@media (max-width: 768px) {
+  .col-md-4, .col-md-8 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 1rem;
+  }
+}
+
+.bg-light {
+  background-color: var(--gray-100) !important;
+}
+
+.rounded {
+  border-radius: 0.375rem;
+}
+
+.ms-2 {
+  margin-left: 0.5rem;
+}
+
+.fa-3x {
+  font-size: 3em;
+}
+</style>

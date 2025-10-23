@@ -1,0 +1,65 @@
+<div class="filiere-list-container">
+  <div class="header">
+    <h2>Liste des filières</h2>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    <i class="error-icon">⚠️</i>
+    {{ error }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="loading-spinner"></div>
+    Chargement des filières...
+  </div>
+
+  <!-- Liste des filières -->
+  <div *ngIf="!loading" class="filieres-list">
+    <div *ngFor="let filiere of filieres" class="filiere-item">
+      <div class="filiere-content">
+        <div class="filiere-text">
+          <span class="filiere-name">{{ getFullName(filiere) }}</span>
+          <div class="filiere-meta">
+            <span class="filiere-code">Code: {{ filiere.code }}</span>
+            <span class="filiere-niveau">{{ filiere.niveau }}</span>
+          </div>
+        </div>
+        <div class="filiere-actions">
+          <button 
+            class="btn-action btn-edit"
+            (click)="onEdit(filiere)"
+            title="Modifier"
+          >
+            <i class="edit-icon">✏️</i>
+          </button>
+          <button 
+            class="btn-action btn-delete"
+            (click)="onDelete(filiere)"
+            title="Supprimer"
+          >
+            <i class="delete-icon">🗑️</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si aucune filière -->
+    <div *ngIf="filieres.length === 0" class="no-filieres">
+      <p>Aucune filière trouvée.</p>
+    </div>
+  </div>
+
+  <!-- Bouton d'ajout -->
+  <div class="add-button-container">
+    <button 
+      class="btn-add"
+      (click)="onAdd()"
+      [disabled]="loading"
+    >
+      <i class="add-icon">+</i>
+      Ajouter
+    </button>
+  </div>
+</div>
